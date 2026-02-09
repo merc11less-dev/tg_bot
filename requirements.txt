@@ -1,0 +1,4 @@
+asyncpg
+aiogram
+sqlalchemy
+python-decouple
