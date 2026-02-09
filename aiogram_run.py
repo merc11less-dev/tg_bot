@@ -1,9 +1,15 @@
 import asyncio
-from create_bot import bot, dp, scheduler
+from create_bot import bot, dp
 from handlers.start import start_router
+from handlers.account_section import account_router
+from handlers.questionnaire import questionnaire_router
+
+
 
 async def main():
     dp.include_router(start_router)
+    dp.include_router(account_router)
+    dp.include_router(questionnaire_router)
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
 
