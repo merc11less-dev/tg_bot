@@ -12,8 +12,13 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 
 storage = MemoryStorage()
+BOT_TOKEN = config('BOT_TOKEN')
+HOST = config('HOST')
+PORT = int(config('PORT'))
+WEBHOOK_PATH = F'/{BOT_TOKEN}'
+BASE_URL = config('BASE_URL')
 
-bot = Bot(token='8328598071:AAFFuZmwcni89OfuX_K34qjJa2vf-vJeCi4',
+bot = Bot(token=BOT_TOKEN,
           default=DefaultBotProperties(parse_mode=ParseMode.HTML)
 )
 dp = Dispatcher(storage=storage)
