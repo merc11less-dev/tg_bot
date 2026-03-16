@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; style-src * 'unsafe-inline'; img-src * data:; font-src * data:; connect-src *;">
+    <title>Бюджет Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            min-height: 100vh;
+        }
+
+        #app {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: var(--tg-theme-header-bg-color, #f8f9fa);
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--tg-theme-text-color, #000000);
+        }
+
+        .subtitle {
+            color: var(--tg-theme-hint-color, #666666);
+            font-size: 16px;
+        }
+
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--tg-theme-text-color, #000000);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 20px;
+            background: var(--tg-theme-bg-color, #ffffff);
+            border-radius: 12px;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-2px);
+            opacity: 0.8;
+        }
+
+        .feature-emoji {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .feature-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--tg-theme-text-color, #000000);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .info-text {
+            color: var(--tg-theme-hint-color, #666666);
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .button {
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin: 10px 0;
+        }
+
+        .button:hover {
+            opacity: 0.9;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--tg-theme-hint-color, #ddd);
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--tg-theme-hint-color, #999999);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <div class="status-badge">⚡ Версия 0.1.0</div>
+            <h1>💰 Бюджет Mini App</h1>
+            <div class="subtitle">Управляйте финансами с умом</div>
+        </div>
+
+        <!-- Карточка добавления расхода -->
+        <div class="card">
+            <div class="card-title">➕ Добавить расход</div>
+            <input type="number" id="amount" class="input-field" placeholder="Сумма">
+            <input type="text" id="description" class="input-field" placeholder="Описание">
+            <div class="row">
+                <button class="button" onclick="addExpense()" style="margin: 0;">Добавить</button>
+                <button class="button" onclick="clearForm()" style="margin: 0; background: #666;">Очистить</button>
+            </div>
+        </div>
+
+        <!-- Карточка с возможностями (кликабельные иконки) -->
+        <div class="card">
+            <div class="card-title">✨ Основные возможности</div>
+            <div class="features-grid">
+                <div class="feature-item" onclick="sendCommand('expenses')">
+                    <div class="feature-emoji">📝</div>
+                    <div class="feature-text">Учет расходов</div>
+                </div>
+                <div class="feature-item" onclick="sendCommand('income')">
+                    <div class="feature-emoji">💰</div>
+                    <div class="feature-text">Доходы</div>
+                </div>
+                <div class="feature-item" onclick="sendCommand('stats')">
+                    <div class="feature-emoji">📊</div>
+                    <div class="feature-text">Аналитика</div>
+                </div>
+                <div class="feature-item" onclick="sendCommand('goals')">
+                    <div class="feature-emoji">🎯</div>
+                    <div class="feature-text">Цели</div>
+                </div>
+                <div class="feature-item" onclick="sendCommand('sync')">
+                    <div class="feature-emoji">📱</div>
+                    <div class="feature-text">Синхронизация</div>
+                </div>
+                <div class="feature-item" onclick="sendCommand('reminders')">
+                    <div class="feature-emoji">🔔</div>
+                    <div class="feature-text">Напоминания</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🔄 Управление бюджетом</div>
+            <div class="row">
+                <button class="button" onclick="resetWeek()" style="background: #ff9800;">Сброс недели</button>
+                <button class="button" onclick="resetMonth()" style="background: #f44336;">Сброс месяца</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📤 Отправить данные в бот</div>
+            <button class="button" onclick="sendMessage('Привет из мини-приложения!')">
+                Отправить сообщение
+            </button>
+            <button class="button" onclick="closeApp()">
+                Закрыть приложение
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>Нажмите ⋮ в правом верхнем углу, чтобы добавить на главный экран</p>
+            <p style="margin-top: 10px;">Разработано с ❤️ для Telegram</p>
+        </div>
+    </div>
+
+    <script>
+    // Инициализация Telegram Web App
+    const tg = window.Telegram.WebApp;
+
+    // Получаем user_id из Telegram
+    const userId = tg.initDataUnsafe?.user?.id;
+
+    if (!userId) {
+        console.warn('No user ID from Telegram');
+    }
+
+    // Расширяем приложение на весь экран
+    tg.expand();
+
+    // Базовый URL для API (определяем автоматически)
+    const API_BASE_URL = window.location.origin;
+
+    // Функция для запросов к API
+    async function apiRequest(endpoint, method = 'GET', data = null) {
+        const headers = {
+            'Content-Type': 'application/json',
+            'X-Telegram-User-Id': userId
+        };
+
+        const options = {
+            method,
+            headers
+        };
+
+        if (data) {
+            options.body = JSON.stringify(data);
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || 'API error');
+            }
+
+            return result;
+        } catch (error) {
+            console.error('API request failed:', error);
+            tg.showAlert(`Ошибка: ${error.message}`);
+            throw error;
+        }
+    }
+
+    // Добавление расхода
+    async function addExpense() {
+        const amount = document.getElementById('amount').value;
+        const description = document.getElementById('description').value;
+
+        if (!amount || !description) {
+            tg.showAlert('Заполните все поля!');
+            return;
+        }
+
+        try {
+            const result = await apiRequest('/api/expenses', 'POST', {
+                amount: parseFloat(amount),
+                description: description,
+                category: "other",
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            tg.HapticFeedback.notificationOccurred('success');
+            tg.showAlert(`✅ Расход добавлен: ${amount} руб.`);
+            clearForm();
+
+            // Обновляем статистику
+            loadBudgetStats();
+
+        } catch (error) {
+            tg.HapticFeedback.notificationOccurred('error');
+        }
+    }
+
+    // Очистка формы
+    function clearForm() {
+        document.getElementById('amount').value = '';
+        document.getElementById('description').value = '';
+    }
+
+    // Загрузка статистики бюджета
+    async function loadBudgetStats() {
+        try {
+            const result = await apiRequest('/api/budget');
+            if (result.success && result.data) {
+                updateStatsDisplay(result.data);
+            }
+        } catch (error) {
+            console.error('Failed to load budget stats');
+        }
+    }
+
+    // Обновление отображения статистики
+    function updateStatsDisplay(data) {
+        let statsDiv = document.getElementById('stats-display');
+        if (!statsDiv) {
+            const card = document.querySelector('.card:first-child');
+            statsDiv = document.createElement('div');
+            statsDiv.id = 'stats-display';
+            statsDiv.className = 'info-text';
+            statsDiv.style.marginTop = '20px';
+            statsDiv.style.padding = '10px';
+            statsDiv.style.background = 'var(--tg-theme-bg-color)';
+            statsDiv.style.borderRadius = '8px';
+            card.appendChild(statsDiv);
+        }
+
+        statsDiv.innerHTML = `
+            <strong>Текущий бюджет:</strong> ${data.current_budget || 0} руб.<br>
+            <strong>Потрачено сегодня:</strong> ${data.spent_today || 0} руб.<br>
+            <strong>Осталось на неделю:</strong> ${data.weekly_remaining || 0} руб.
+        `;
+    }
+
+    // Обработка команд из иконок
+    async function sendCommand(command) {
+        tg.HapticFeedback.impactOccurred('light');
+
+        switch(command) {
+            case 'expenses':
+                // Показать расходы (можно реализовать позже)
+                tg.showAlert('Список расходов будет доступен скоро');
+                break;
+            case 'income':
+                tg.showAlert('Управление доходами будет доступно скоро');
+                break;
+            case 'stats':
+                await loadBudgetStats();
+                tg.showAlert('Статистика загружена');
+                break;
+            case 'goals':
+                tg.showAlert('Цели будут доступны в следующем обновлении');
+                break;
+            case 'sync':
+                await loadBudgetStats();
+                tg.showAlert('Данные синхронизированы');
+                break;
+            case 'reminders':
+                tg.showAlert('Напоминания будут доступны скоро');
+                break;
+        }
+    }
+
+    // Сброс недели
+    async function resetWeek() {
+        try {
+            const result = await apiRequest('/api/reset/week', 'POST');
+            tg.HapticFeedback.notificationOccurred('success');
+            tg.showAlert('✅ Неделя сброшена');
+            await loadBudgetStats();
+        } catch (error) {
+            tg.HapticFeedback.notificationOccurred('error');
+        }
+    }
+
+    // Сброс месяца
+    async function resetMonth() {
+        try {
+            const result = await apiRequest('/api/reset/month', 'POST');
+            tg.HapticFeedback.notificationOccurred('success');
+            tg.showAlert('✅ Месяц сброшен');
+            await loadBudgetStats();
+        } catch (error) {
+            tg.HapticFeedback.notificationOccurred('error');
+        }
+    }
+
+    // Загружаем статистику при старте
+    document.addEventListener('DOMContentLoaded', () => {
+        if (userId) {
+            loadBudgetStats();
+        }
+    });
+
+    // Обработка темы Telegram
+    function setTheme() {
+        document.body.style.background = tg.themeParams.bg_color || '#ffffff';
+    }
+
+    setTheme();
+    tg.onEvent('themeChanged', setTheme);
+
+    console.log('Бюджет Mini App загружен', userId ? `для пользователя ${userId}` : '');
+</script>
+</body>
+</html>

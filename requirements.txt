@@ -2,3 +2,6 @@ asyncpg
 aiogram
 sqlalchemy
 python-decouple
+pydantic
+uvicorn[standard]
+fastapi
